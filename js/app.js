@@ -118,6 +118,7 @@
           </div>
           <div class="nav-menu-card__links">
             <a class="nav-menu-card__link" href="#about">sobre mí</a>
+            <a class="nav-menu-card__link" href="#posts">posts</a>
             <a class="nav-menu-card__link" href="#mycamera">pics</a>
             <a class="nav-menu-card__link" href="#guestbook">guestbook</a>
             <a class="nav-menu-card__link" href="#minibar">minibar</a>
@@ -1017,9 +1018,48 @@
       }
     });
   }
+  // =========================================================
+  // 02B · POSTS (Diario / Día a día)
+  // =========================================================
+  function renderPosts() {
+    footerNote.textContent = "";
+    const posts = Array.isArray(cfg.posts) ? cfg.posts : [];
+
+    viewport.innerHTML = `
+      <div class="subpage-stripes">
+        <div class="mauve-panel">
+          <div class="top-blush-banner">mis posts · día a día ✿</div>
+
+          <div class="posts-feed" aria-label="Entradas del blog">
+            ${posts.length ? posts.map(post => `
+              <article class="post-entry-card">
+                <header class="post-entry-card__head">
+                  <h2 class="post-entry-card__title">${escapeHtml(post.title || "sin título")}</h2>
+                  ${post.date ? `<span class="post-entry-card__date">${escapeHtml(post.date)}</span>` : ""}
+                </header>
+                <div class="post-entry-card__body">
+                  ${(post.paragraphs || []).map(p => `<p>${escapeHtml(p)}</p>`).join("")}
+                </div>
+              </article>
+            `).join("") : `
+              <div class="post-entry-card">
+                <p style="margin:0;text-align:center;color:var(--text-muted);font-family:var(--font-mono);font-size:12px;">aún no hay posts publicados ♡</p>
+              </div>
+            `}
+          </div>
+
+          <div class="panel-bottom-bar panel-bottom-bar--end">
+            <a class="back-home-btn" href="#home">✦ back to home ✦</a>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderCurrentRoute() {
     const route = getRoute();
     if (route === "about") return renderAbout();
+    if (route === "posts") return renderPosts();
     if (route === "mycamera" || route === "pics") return renderMyCamera();
     if (route === "quiz") return renderQuiz();
     if (route === "guestbook") return renderGuestbook();

@@ -1754,3 +1754,68 @@ body {
 .gb-entries-list:empty {
   display: none;
 }
+
+/* =========================================================
+   POSTS (Día a día)
+   ========================================================= */
+.posts-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 392px;
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #9d7188 transparent;
+}
+
+.post-entry-card {
+  background: var(--card-blush);
+  border: 1.2px solid var(--ink);
+  outline: 1px dashed #c79bb0;
+  outline-offset: -6px;
+  border-radius: 5px;
+  padding: 18px 20px;
+  box-shadow: 2px 3px 6px rgba(67, 43, 51, 0.14);
+}
+
+.post-entry-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--stroke-soft);
+}
+
+.post-entry-card__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--text-primary);
+}
+
+.post-entry-card__date {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  background: var(--card-ivory);
+  border: 1px solid var(--stroke-soft);
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+
+.post-entry-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.post-entry-card__body p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-primary);
+}

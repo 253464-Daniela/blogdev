@@ -120,6 +120,22 @@ window.MICH_BLOG_CONFIG = {
     }
   ],
 
+  // Posts del día a día (agrega aquí nuevos objetos al principio para publicar más posts)
+  posts: [
+    {
+      id: "post-1",
+      title: "sobre extrañar y soltar ♡",
+      date: "12/12/2026",
+      paragraphs: [
+        "Ayer estuve pensando mucho en que existe la idea rara de que para demostrar que eres fuerte tienes que hacer como si nada te doliera, como si borrar recuerdos fuera una competencia. Pero la verdad es que no extrañar a alguien o a un lugar, una etapa, una versión de tu vida no te hace más fuerte. Al contrario creo que extrañar solo significa que eso fue real, que ocupó un espacio importante y que dejó huella en ti. Todas la personas que han estado en mi vida me han marcado de alguna u otra forma y eso me alegra ya que de cada persona he aprendido una lección buena o mala.",
+        "Y algo que me ha costado entender pero creo que ya lo tengo mucho más claro, es que se puede extrañar con todo el corazón y aun así no querer volver. Se puede sentir nostalgia y, al mismo tiempo, tener la certeza de que soltar fue lo mejor, de que ya no quedaba nada más por intentar y de que insistir solo habría alargado algo que ya había cumplido su ciclo.",
+        "También está esa nostalgia silenciosa por los amigos que se van quedando en el camino. No siempre porque haya pasado algo malo, sino porque la vida nos lleva por rutas distintas, cambian los horarios, las ciudades o simplemente las prioridades de cada uno. Muchas veces extraño esas pláticas, las risas sin motivo o la facilidad con la que antes nos veíamos todos los días duele de una forma rara pero es parte de crecer supongo, pero al mismo tiempo agradezco haber coincidido con ellos en el momento exacto en que los necesitaba.",
+        "Además, muchas veces ni siquiera extrañamos a la persona o al lugar en sí, extrañamos quiénes éramos cuando estábamos ahí. Extrañamos la versión de nosotros mismos que habitaba esos momentos, las rutinas que construimos, lo que idealizamos en nuestra cabeza y hasta ese futuro que llegamos a soñar aunque nunca haya pasado.",
+        "Al final, aceptar que duele un poquito o que se echa de menos no te regresa al punto de partida. Solo confirma que se vivió de verdad, que se sintió bonito mientras duró y que, con todo y el final, valió la pena."
+      ]
+    }
+  ],
+
   // Mensajes iniciales del Guestbook
   starterGuestbook: []
 };
