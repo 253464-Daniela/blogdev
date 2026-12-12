@@ -900,6 +900,19 @@
           ${cursorSvg}
         </button>
 
+        <!-- HOTSPOT 3: Easter egg cartel N -->
+        <button id="poster-n-btn" class="minibar-hotspot minibar-hotspot--poster" type="button" aria-label="Abrir notita secreta">
+          ${cursorSvg}
+        </button>
+
+        <div id="secret-n-card" class="secret-note-card" role="dialog" aria-label="Notita secreta">
+          <button id="secret-n-close" class="now-playing-close-btn secret-note-card__close" type="button" aria-label="Cerrar notita">✕</button>
+          <svg class="secret-note-card__heart" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 20.6 C12 20.6 3.5 15.2 3.5 9.1 C3.5 6.2 5.7 4 8.4 4 C10 4 11.4 4.8 12 6.1 C12.6 4.8 14 4 15.6 4 C18.3 4 20.5 6.2 20.5 9.1 C20.5 15.2 12 20.6 12 20.6 Z" fill="#d96b8a" stroke="#5c4048" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+          <p class="secret-note-card__text">qué bueno que viniste</p>
+        </div>
+
         ${playlistEmbed ? `
         <div id="now-playing-card" class="now-playing-card now-playing-card--playlist ${state.nowPlayingOpen ? "is-open" : ""}">
           <div class="now-playing-card__head">
@@ -935,9 +948,13 @@
     `;
 
     const card = document.getElementById("now-playing-card");
+    const secretCard = document.getElementById("secret-n-card");
     const closeCard = () => {
       state.nowPlayingOpen = false;
       card.classList.remove("is-open");
+    };
+    const closeSecret = () => {
+      secretCard.classList.remove("is-open");
     };
 
     document.getElementById("now-playing-close").addEventListener("click", (e) => {
@@ -945,14 +962,29 @@
       closeCard();
     });
 
+    document.getElementById("secret-n-close").addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeSecret();
+    });
+
+    document.getElementById("poster-n-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeCard();
+      secretCard.classList.toggle("is-open");
+    });
+
     viewport.querySelector(".minibar-stage").addEventListener("click", (e) => {
       if (state.nowPlayingOpen && !card.contains(e.target) && !e.target.closest("#boombox-btn")) {
         closeCard();
+      }
+      if (secretCard.classList.contains("is-open") && !secretCard.contains(e.target) && !e.target.closest("#poster-n-btn")) {
+        closeSecret();
       }
     });
 
     document.getElementById("boombox-btn").addEventListener("click", async (e) => {
       e.stopPropagation();
+      closeSecret();
       state.nowPlayingOpen = !state.nowPlayingOpen;
       card.classList.toggle("is-open", state.nowPlayingOpen);
       if (state.nowPlayingOpen && !state.nowPlayingTrack && !playlistEmbed) {
