@@ -1339,46 +1339,171 @@ body {
   box-shadow: 0 0 14px rgba(250, 245, 228, 0.75);
 }
 
-.secret-note-card {
+/* Easter Egg: Cartita animada del cartel N */
+.letter-overlay {
   position: absolute;
-  right: 26px;
-  top: 145px;
-  width: 215px;
-  z-index: 8;
+  inset: 0;
+  z-index: 9;
+  background: rgba(54, 34, 46, 0.42);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.letter-overlay.is-open {
+  display: flex;
+}
+
+.letter-modal {
+  position: relative;
+  padding-top: 76px;
+}
+
+.letter-modal__close {
+  position: absolute;
+  top: 0;
+  right: -8px;
+  z-index: 10;
+}
+
+.envelope-stage {
+  position: relative;
+  width: 244px;
+  height: 160px;
+  perspective: 800px;
+  filter: drop-shadow(0 8px 18px rgba(48, 28, 38, 0.35));
+}
+
+.envelope-back {
+  position: absolute;
+  inset: 0;
+  background: #dda9be;
+  border: 1.8px solid var(--ink);
+  border-radius: 6px;
+  z-index: 1;
+}
+
+.envelope-letter {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  height: 138px;
   background: var(--card-ivory);
   border: 1.5px solid var(--ink);
   outline: 1.2px dashed #c79bb0;
   outline-offset: -6px;
-  border-radius: 6px;
-  padding: 20px 16px 18px;
-  text-align: center;
-  box-shadow: 2px 4px 12px rgba(67, 43, 51, 0.28);
-  display: none;
+  border-radius: 5px;
+  padding: 18px 14px 14px;
+  display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  text-align: center;
+  z-index: 2;
+  transform: translateY(0);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
 }
 
-.secret-note-card.is-open {
-  display: flex;
+.letter-overlay.is-unfolded .envelope-letter {
+  transform: translateY(-84px);
 }
 
-.secret-note-card__close {
+.envelope-pocket {
   position: absolute;
-  top: 7px;
-  right: 7px;
+  inset: 0;
+  z-index: 3;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.8px solid var(--ink);
+  pointer-events: none;
+  background:
+    linear-gradient(to top right, #f2c8d8 49.5%, transparent 50.5%) left bottom / 50% 100% no-repeat,
+    linear-gradient(to top left, #f2c8d8 49.5%, transparent 50.5%) right bottom / 50% 100% no-repeat,
+    linear-gradient(to top, #eab9cb 54%, transparent 54%) center bottom / 100% 100% no-repeat;
+}
+
+.envelope-pocket::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(33deg, transparent 49%, rgba(92, 64, 72, 0.5) 49.5%, rgba(92, 64, 72, 0.5) 50.5%, transparent 51%) left bottom / 50% 100% no-repeat,
+    linear-gradient(-33deg, transparent 49%, rgba(92, 64, 72, 0.5) 49.5%, rgba(92, 64, 72, 0.5) 50.5%, transparent 51%) right bottom / 50% 100% no-repeat;
+}
+
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 92px;
+  z-index: 4;
+  transform-origin: top center;
+  transform: rotateX(0deg);
+  transition: transform 0.55s ease, z-index 0s linear 0.28s;
+  pointer-events: none;
+}
+
+.envelope-flap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #f5d3e0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  border-top: 1.8px solid var(--ink);
+}
+
+.envelope-seal {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #d96b8a;
+  border: 1.4px solid var(--ink);
+  color: #fff6f8;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(67, 43, 51, 0.25);
+  transition: opacity 0.25s ease;
+}
+
+.letter-overlay.is-unfolded .envelope-flap {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+
+.letter-overlay.is-unfolded .envelope-seal {
+  opacity: 0;
 }
 
 .secret-note-card__heart {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   display: block;
+}
+
+.letter-overlay.is-unfolded .secret-note-card__heart {
+  animation: heart-pop 0.55s ease 1.05s both;
+}
+
+@keyframes heart-pop {
+  0% { transform: scale(0.85); }
+  50% { transform: scale(1.22); }
+  100% { transform: scale(1); }
 }
 
 .secret-note-card__text {
   margin: 0;
   font-family: var(--font-hand);
-  font-size: 22px;
+  font-size: 23px;
   line-height: 1.15;
   color: var(--text-primary);
 }
