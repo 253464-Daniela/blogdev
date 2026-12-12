@@ -902,13 +902,19 @@
 
         ${playlistEmbed ? `
         <div id="now-playing-card" class="now-playing-card now-playing-card--playlist ${state.nowPlayingOpen ? "is-open" : ""}">
-          <div class="now-playing-card__head"><span>♪ mi playlist · apple music</span></div>
-          <iframe title="Mi playlist de Apple Music" src="${escapeHtml(playlistEmbed)}" allow="autoplay *; encrypted-media *; clipboard-write" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation-by-user-activation" loading="lazy" style="width:100%;height:380px;border:0;display:block;background:transparent;"></iframe>
+          <div class="now-playing-card__head">
+            <span>♪ mi playlist · apple music</span>
+            <button id="now-playing-close" class="now-playing-close-btn" type="button" aria-label="Cerrar reproductor">✕</button>
+          </div>
+          <iframe class="now-playing-card__iframe" title="Mi playlist de Apple Music" src="${escapeHtml(playlistEmbed)}" allow="autoplay *; encrypted-media *; clipboard-write" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation-by-user-activation" loading="lazy"></iframe>
         </div>` : `
         <div id="now-playing-card" class="now-playing-card ${state.nowPlayingOpen ? "is-open" : ""}">
           <div class="now-playing-card__head">
             <span>♪ escuchando ahora · last.fm</span>
-            <span class="live-pill"><span class="live-pill__dot"></span>${track.nowPlaying ? "LIVE" : "RECIENTE"}</span>
+            <span style="display:flex;align-items:center;gap:6px;">
+              <span class="live-pill"><span class="live-pill__dot"></span>${track.nowPlaying ? "LIVE" : "RECIENTE"}</span>
+              <button id="now-playing-close" class="now-playing-close-btn" type="button" aria-label="Cerrar reproductor">✕</button>
+            </span>
           </div>
           <div class="now-playing-card__body">
             <div class="album-art-box">
@@ -928,9 +934,26 @@
       </div>
     `;
 
-    document.getElementById("boombox-btn").addEventListener("click", async () => {
+    const card = document.getElementById("now-playing-card");
+    const closeCard = () => {
+      state.nowPlayingOpen = false;
+      card.classList.remove("is-open");
+    };
+
+    document.getElementById("now-playing-close").addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeCard();
+    });
+
+    viewport.querySelector(".minibar-stage").addEventListener("click", (e) => {
+      if (state.nowPlayingOpen && !card.contains(e.target) && !e.target.closest("#boombox-btn")) {
+        closeCard();
+      }
+    });
+
+    document.getElementById("boombox-btn").addEventListener("click", async (e) => {
+      e.stopPropagation();
       state.nowPlayingOpen = !state.nowPlayingOpen;
-      const card = document.getElementById("now-playing-card");
       card.classList.toggle("is-open", state.nowPlayingOpen);
       if (state.nowPlayingOpen && !state.nowPlayingTrack && !playlistEmbed) {
         state.nowPlayingTrack = await loadNowPlayingTrack();
