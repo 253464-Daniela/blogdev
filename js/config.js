@@ -113,51 +113,10 @@ window.MICH_BLOG_CONFIG = {
   starterPics: [
     {
       id: "pic-1",
-      caption: "cielo rosita",
+      caption: "por muchas fotos más con mi íntimo amigo snoopy",
       date: "11.12.26",
-      category: "cielo",
-      palette: ["#f7c6d9", "#fbe9c8"],
-      scene: "sunset"
-    },
-    {
-      id: "pic-2",
-      caption: "yo en el espejo ♡",
-      date: "08.12.26",
       category: "yo",
-      palette: ["#e4c7db", "#fce8f0"],
-      scene: "mirror"
-    },
-    {
-      id: "pic-3",
-      caption: "cafecito de tarde",
-      date: "03.12.26",
-      category: "camara",
-      palette: ["#e6d2c3", "#faf0dc"],
-      scene: "coffee"
-    },
-    {
-      id: "pic-4",
-      caption: "florecitas",
-      date: "27.11.26",
-      category: "camara",
-      palette: ["#d9e4c9", "#fae6ee"],
-      scene: "flowers"
-    },
-    {
-      id: "pic-5",
-      caption: "paseo con cámara",
-      date: "19.11.26",
-      category: "camara",
-      palette: ["#d6dceb", "#f4d4e1"],
-      scene: "film"
-    },
-    {
-      id: "pic-6",
-      caption: "nubes de algodón",
-      date: "10.11.26",
-      category: "cielo",
-      palette: ["#e9cfe0", "#fff5df"],
-      scene: "clouds"
+      dataUrl: "img/snoopy-pic.jpg"
     }
   ],
 
