@@ -556,11 +556,11 @@
             <div class="gb-grid-2">
               <div class="gb-field">
                 <label for="gb-name">Nombre</label>
-                <input id="gb-name" type="text" required placeholder="tu nombre o apodo..." />
+                <input id="gb-name" type="text" required placeholder="tu nombre..." />
               </div>
               <div class="gb-field">
-                <label for="gb-email">Email (opcional)</label>
-                <input id="gb-email" type="email" placeholder="correo@ejemplo.com" />
+                <label for="gb-nick">Nickname (opcional)</label>
+                <input id="gb-nick" type="text" placeholder="tu apodo o @usuario..." />
               </div>
             </div>
             <div class="gb-field">
@@ -581,7 +581,7 @@
               <article class="gb-entry">
                 <div class="gb-entry__top">
                   <span class="gb-entry__author">
-                    ${escapeHtml(item.name)}
+                    ${escapeHtml(item.name)}${item.nickname ? ` <span style="font-weight:400;color:var(--text-muted);font-size:12px;">(${escapeHtml(item.nickname)})</span>` : ""}
                     ${item.website && item.website !== "http://"
                       ? ` · <a class="retro-link" style="font-size:11px;font-family:var(--font-mono);" href="${escapeHtml(item.website)}" target="_blank" rel="noopener">web ↗</a>`
                       : ""}
@@ -603,6 +603,7 @@
     document.getElementById("gb-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const name = document.getElementById("gb-name").value.trim();
+      const nick = document.getElementById("gb-nick").value.trim();
       const web = document.getElementById("gb-web").value.trim();
       const msg = document.getElementById("gb-msg").value.trim();
       if (!name || !msg) return;
@@ -610,7 +611,7 @@
       const dateStr = now.toLocaleDateString("es-MX") + " · " +
         now.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" });
       const updated = [
-        { id: "gb-" + Date.now(), name, website: web, date: dateStr, message: msg },
+        { id: "gb-" + Date.now(), name, nickname: nick, website: web, date: dateStr, message: msg },
         ...getGuestbookEntries()
       ];
       localStorage.setItem(STORAGE_KEYS.guestbook, JSON.stringify(updated));
