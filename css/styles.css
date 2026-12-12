@@ -1819,3 +1819,135 @@ body {
   line-height: 1.6;
   color: var(--text-primary);
 }
+
+/* =========================================================
+   HOME PIXEL PET (Dálmata animado)
+   ========================================================= */
+.home-pet-wrap {
+  position: absolute;
+  right: 26px;
+  bottom: 18px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.home-pet-btn {
+  position: relative;
+  background: transparent;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-pet-img {
+  width: 78px;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+  transform-origin: center bottom;
+  animation: pet-idle 1.6s ease-in-out infinite;
+  filter: drop-shadow(0 3px 4px rgba(67, 43, 51, 0.2));
+}
+
+.home-pet-btn:hover .home-pet-img {
+  animation-duration: 0.75s;
+}
+
+.home-pet-btn.is-hopping .home-pet-img {
+  animation: pet-hop 0.45s ease;
+}
+
+.home-pet-cursor {
+  right: -6px;
+  bottom: -2px;
+  width: 20px;
+  height: 24px;
+}
+
+.home-pet-btn:hover .home-pet-cursor {
+  transform: scale(1.12) translate(-1px, -1px);
+}
+
+.home-pet-bubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%) translateY(6px) scale(0.92);
+  background: var(--card-ivory);
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  padding: 4px 12px;
+  font-family: var(--font-hand);
+  font-size: 20px;
+  line-height: 1.1;
+  color: var(--text-primary);
+  white-space: nowrap;
+  box-shadow: 2px 3px 8px rgba(67, 43, 51, 0.2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.22s ease;
+}
+
+.home-pet-bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: var(--ink);
+}
+
+.home-pet-bubble::before {
+  content: "";
+  position: absolute;
+  top: calc(100% - 1.5px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--card-ivory);
+  z-index: 1;
+}
+
+.home-pet-bubble.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+@keyframes pet-idle {
+  0%, 100% {
+    transform: translateY(0) scaleX(1) scaleY(1) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-4px) scaleX(0.97) scaleY(1.04) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(0) scaleX(1.04) scaleY(0.95) rotate(0deg);
+  }
+  75% {
+    transform: translateY(-3px) scaleX(0.98) scaleY(1.03) rotate(2deg);
+  }
+}
+
+@keyframes pet-hop {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-14px) scale(0.95, 1.08); }
+  70% { transform: translateY(0) scale(1.08, 0.92); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 780px) {
+  .home-pet-wrap {
+    right: 14px;
+    bottom: 12px;
+  }
+
+  .home-pet-img {
+    width: 64px;
+  }
+}

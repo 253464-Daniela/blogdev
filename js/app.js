@@ -124,8 +124,35 @@
             <a class="nav-menu-card__link" href="#minibar">minibar</a>
           </div>
         </nav>
+
+        <div class="home-pet-wrap">
+          <div id="home-pet-bubble" class="home-pet-bubble" role="status" aria-live="polite">hola ♡</div>
+          <button id="home-pet-btn" class="home-pet-btn" type="button" aria-label="Saludar al perrito dálmata">
+            <img class="home-pet-img" src="img/dalmatian-pet.png" alt="Perrito dálmata" />
+            <svg class="hotspot-cursor-hint home-pet-cursor" viewBox="0 0 24 28" fill="none" aria-hidden="true">
+              <path d="M4 2 L4 22 L9.5 17 L13.5 25 L16.8 23.4 L12.8 15.4 L20 15.4 Z" fill="#FFFFFF" stroke="#432B33" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
       </div>
     `;
+
+    const petBtn = document.getElementById("home-pet-btn");
+    const petBubble = document.getElementById("home-pet-bubble");
+    let petTimer = null;
+    petBtn.addEventListener("click", () => {
+      const showing = !petBubble.classList.contains("is-visible");
+      petBubble.classList.toggle("is-visible", showing);
+      petBtn.classList.remove("is-hopping");
+      void petBtn.offsetWidth;
+      petBtn.classList.add("is-hopping");
+      clearTimeout(petTimer);
+      if (showing) {
+        petTimer = setTimeout(() => {
+          petBubble.classList.remove("is-visible");
+        }, 3500);
+      }
+    });
   }
 
   // =========================================================
