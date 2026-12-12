@@ -1453,6 +1453,10 @@ body {
     display: none;
   }
 
+  .frame-viewport {
+    min-height: 0;
+  }
+
   .home-stage {
     flex-direction: column;
     height: auto;
@@ -1497,18 +1501,25 @@ body {
   }
 
   .minibar-stage {
-    height: 400px;
+    height: 460px;
   }
 
   .minibar-avatar-wrap {
-    left: 20%;
-    height: 265px;
+    left: 18%;
+    bottom: 14px;
+    height: 295px;
   }
 
   .now-playing-card {
     width: 220px;
     right: 12px;
     top: 72px;
+  }
+
+  .now-playing-card--playlist {
+    width: min(290px, calc(100% - 24px));
+    top: 44px;
+    right: 12px;
   }
 }
 
