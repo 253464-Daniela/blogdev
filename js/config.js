@@ -33,7 +33,7 @@ window.MICH_BLOG_CONFIG = {
   },
 
   // Contraseña de "my camera" (también se revela al ganar el quiz)
-  cameraPassword: "mich2026",
+  cameraPassword: "DaNe06",
 
   // Preguntas del juego "¿no te la sabes?" para desbloquear la contraseña
   quizQuestions: [

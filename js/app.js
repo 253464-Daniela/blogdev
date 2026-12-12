@@ -436,7 +436,6 @@
     viewport.innerHTML = `
       <div class="subpage-stripes">
         <div class="mauve-panel">
-          <div class="top-blush-banner">★ ¿no te la sabes? · quiz sobre mí ★</div>
           <div class="quiz-hud">
             <span>pregunta ${Math.min(state.quizIndex + 1, total)} de ${total}</span>
             <span>vidas: <span style="color:#a82d4d;">${hearts}</span> &nbsp;|&nbsp; puntos: ${state.quizPoints}</span>
