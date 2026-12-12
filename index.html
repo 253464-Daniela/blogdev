@@ -1,226 +1,80 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="light">
+<html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="dark light">
-  <meta name="description" content="Portafolio y blog de desarrollo web de Mich: proyectos, artículos técnicos y experiencia.">
-  <title>Mich · Desarrollador y Blog</title>
-  <link rel="stylesheet" href="css/variables.css">
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/main.js" defer></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mich — blog personal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body data-page="home">
-  <a class="skip-link" href="#main">Saltar al contenido</a>
+<body>
+  <main class="page-shell">
+    <div class="ornate-frame-wrap">
+      <!-- Volutas ornamentales del marco vintage -->
+      <svg class="ornate-crest ornate-crest--top" viewBox="0 0 160 64" fill="none" aria-hidden="true">
+        <path d="M80 4 C74 16, 62 24, 62 34 C62 42, 70 48, 80 54 C90 48, 98 42, 98 34 C98 24, 86 16, 80 4 Z" fill="#F7EEBE" stroke="#5C4048" stroke-width="2"/>
+        <path d="M80 12 C76 20, 69 27, 69 34 C69 40, 74 44, 80 48 C86 44, 91 40, 91 34 C91 27, 84 20, 80 12 Z" fill="#FFF9E6" stroke="#5C4048" stroke-width="1.2"/>
+        <path d="M62 46 C44 46, 30 34, 34 22 C37 14, 48 16, 48 25 C48 31, 41 33, 39 28" stroke="#5C4048" stroke-width="2" stroke-linecap="round"/>
+        <path d="M98 46 C116 46, 130 34, 126 22 C123 14, 112 16, 112 25 C112 31, 119 33, 121 28" stroke="#5C4048" stroke-width="2" stroke-linecap="round"/>
+        <path d="M50 52 C34 56, 18 54, 10 48" stroke="#5C4048" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M110 52 C126 56, 142 54, 150 48" stroke="#5C4048" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
 
-  <header class="site-header">
-    <nav class="container" aria-label="Navegación principal">
-      <a class="brand" href="index.html">~/mich</a>
+      <svg class="ornate-crest ornate-crest--bottom" viewBox="0 0 160 64" fill="none" aria-hidden="true">
+        <path d="M80 60 C74 48, 62 40, 62 30 C62 22, 70 16, 80 10 C90 16, 98 22, 98 30 C98 40, 86 48, 80 60 Z" fill="#F7EEBE" stroke="#5C4048" stroke-width="2"/>
+        <path d="M62 18 C44 18, 30 30, 34 42 C37 50, 48 48, 48 39 C48 33, 41 31, 39 36" stroke="#5C4048" stroke-width="2" stroke-linecap="round"/>
+        <path d="M98 18 C116 18, 130 30, 126 42 C123 50, 112 48, 112 39 C112 33, 119 31, 121 36" stroke="#5C4048" stroke-width="2" stroke-linecap="round"/>
+        <path d="M50 12 C34 8, 18 10, 10 16" stroke="#5C4048" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M110 12 C126 8, 142 10, 150 16" stroke="#5C4048" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
 
-      <ul class="nav-list" id="site-nav">
-        <li><a href="#about">Sobre mí</a></li>
-        <li><a href="#projects">Proyectos</a></li>
-        <li><a href="blog.html">Blog</a></li>
-      </ul>
+      <svg class="ornate-crest ornate-crest--left" viewBox="0 0 64 140" fill="none" aria-hidden="true">
+        <path d="M4 70 C16 64, 24 52, 34 52 C42 52, 48 60, 54 70 C48 80, 42 88, 34 88 C24 88, 16 76, 4 70 Z" fill="#F7EEBE" stroke="#5C4048" stroke-width="2"/>
+        <path d="M46 52 C46 34, 34 20, 22 24 C14 27, 16 38, 25 38 C31 38, 33 31, 28 29" stroke="#5C4048" stroke-width="2" stroke-linecap="round"/>
+        <path d="M46 88 C46 106, 34 120, 22 116 C14 113, 16 102, 25 102 C31 102, 33 109, 28 111" stroke="#5C4048" stroke-width="2" stroke-linecap="round"/>
+      </svg>
 
-      <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-nav">
-        <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <line x1="4" y1="6" x2="20" y2="6"></line>
-          <line x1="4" y1="12" x2="20" y2="12"></line>
-          <line x1="4" y1="18" x2="20" y2="18"></line>
-        </svg>
-        <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
+      <svg class="ornate-crest ornate-crest--right" viewBox="0 0 64 140" fill="none" aria-hidden="true">
+        <path d="M60 70 C48 64, 40 52, 30 52 C22 52, 16 60, 10 70 C16 80, 22 88, 30 88 C40 88, 48 76, 60 70 Z" fill="#F7EEBE" stroke="#5C4048" stroke-width="2"/>
+        <path d="M18 52 C18 34, 30 20, 42 24 C50 27, 48 38, 39 38 C33 38, 31 31, 36 29" stroke="#5C4048" stroke-width="2" stroke-linecap="round"/>
+        <path d="M18 88 C18 106, 30 120, 42 116 C50 113, 48 102, 39 102 C33 102, 31 109, 36 111" stroke="#5C4048" stroke-width="2" stroke-linecap="round"/>
+      </svg>
 
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Cambiar a tema claro">
-        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4"></circle>
-          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"></path>
-        </svg>
-        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
-      </button>
-    </nav>
-  </header>
+      <!-- 4 flores en las esquinas -->
+      <svg class="corner-flower corner-flower--tl" viewBox="0 0 46 46" fill="none" aria-hidden="true"><ellipse cx="23" cy="11" rx="6" ry="8" fill="#9A6A7F" stroke="#5C4048" stroke-width="1.5"/><ellipse cx="23" cy="35" rx="6" ry="8" fill="#9A6A7F" stroke="#5C4048" stroke-width="1.5"/><ellipse cx="11" cy="23" rx="8" ry="6" fill="#9A6A7F" stroke="#5C4048" stroke-width="1.5"/><ellipse cx="35" cy="23" rx="8" ry="6" fill="#9A6A7F" stroke="#5C4048" stroke-width="1.5"/><circle cx="14" cy="14" r="5" fill="#B5859A" stroke="#5C4048" stroke-width="1.3"/><circle cx="32" cy="14" r="5" fill="#B5859A" stroke="#5C4048" stroke-width="1.3"/><circle cx="14" cy="32" r="5" fill="#B5859A" stroke="#5C4048" stroke-width="1.3"/><circle cx="32" cy="32" r="5" fill="#B5859A" stroke="#5C4048" stroke-width="1.3"/><circle cx="23" cy="23" r="5" fill="#F7EEBE" stroke="#5C4048" stroke-width="1.5"/></svg>
+      <svg class="corner-flower corner-flower--tr" viewBox="0 0 46 46" fill="none" aria-hidden="true"><ellipse cx="23" cy="11" rx="6" ry="8" fill="#9A6A7F" stroke="#5C4048" stroke-width="1.5"/><ellipse cx="23" cy="35" rx="6" ry="8" fill="#9A6A7F" stroke="#5C4048" stroke-width="1.5"/><ellipse cx="11" cy="23" rx="8" ry="6" fill="#9A6A7F" stroke="#5C4048" stroke-width="1.5"/><ellipse cx="35" cy="23" rx="8" ry="6" fill="#9A6A7F" stroke="#5C4048" stroke-width="1.5"/><circle cx="14" cy="14" r="5" fill="#B5859A" stroke="#5C4048" stroke-width="1.3"/><circle cx="32" cy="14" r="5" fill="#B5859A" stroke="#5C4048" stroke-width="1.3"/><circle cx="14" cy="32" r="5" fill="#B5859A" stroke="#5C4048" stroke-width="1.3"/><circle cx="32" cy="32" r="5" fill="#B5859A" stroke="#5C4048" stroke-width="1.3"/><circle cx="23" cy="23" r="5" fill="#F7EEBE" stroke="#5C4048" stroke-width="1.5"/></svg>
+      <svg class="corner-flower corner-flower--bl" viewBox="0 0 46 46" fill="none" aria-hidden="true"><ellipse cx="23" cy="11" rx="6" ry="8" fill="#9A6A7F" stroke="#5C4048" stroke-width="1.5"/><ellipse cx="23" cy="35" rx="6" ry="8" fill="#9A6A7F" stroke="#5C4048" stroke-width="1.5"/><ellipse cx="11" cy="23" rx="8" ry="6" fill="#9A6A7F" stroke="#5C4048" stroke-width="1.5"/><ellipse cx="35" cy="23" rx="8" ry="6" fill="#9A6A7F" stroke="#5C4048" stroke-width="1.5"/><circle cx="14" cy="14" r="5" fill="#B5859A" stroke="#5C4048" stroke-width="1.3"/><circle cx="32" cy="14" r="5" fill="#B5859A" stroke="#5C4048" stroke-width="1.3"/><circle cx="14" cy="32" r="5" fill="#B5859A" stroke="#5C4048" stroke-width="1.3"/><circle cx="32" cy="32" r="5" fill="#B5859A" stroke="#5C4048" stroke-width="1.3"/><circle cx="23" cy="23" r="5" fill="#F7EEBE" stroke="#5C4048" stroke-width="1.5"/></svg>
+      <svg class="corner-flower corner-flower--br" viewBox="0 0 46 46" fill="none" aria-hidden="true"><ellipse cx="23" cy="11" rx="6" ry="8" fill="#9A6A7F" stroke="#5C4048" stroke-width="1.5"/><ellipse cx="23" cy="35" rx="6" ry="8" fill="#9A6A7F" stroke="#5C4048" stroke-width="1.5"/><ellipse cx="11" cy="23" rx="8" ry="6" fill="#9A6A7F" stroke="#5C4048" stroke-width="1.5"/><ellipse cx="35" cy="23" rx="8" ry="6" fill="#9A6A7F" stroke="#5C4048" stroke-width="1.5"/><circle cx="14" cy="14" r="5" fill="#B5859A" stroke="#5C4048" stroke-width="1.3"/><circle cx="32" cy="14" r="5" fill="#B5859A" stroke="#5C4048" stroke-width="1.3"/><circle cx="14" cy="32" r="5" fill="#B5859A" stroke="#5C4048" stroke-width="1.3"/><circle cx="32" cy="32" r="5" fill="#B5859A" stroke="#5C4048" stroke-width="1.3"/><circle cx="23" cy="23" r="5" fill="#F7EEBE" stroke="#5C4048" stroke-width="1.5"/></svg>
 
-  <main id="main">
-    <section id="hero" class="hero container">
-      <div class="hero-grid">
-        <div class="hero-intro">
-          <p class="eyebrow">&gt;$ whoami</p>
-          <h1 class="hero-title">
-            Estudiante de TI.
-            <span class="hero-name">Mich</span>
-          </h1>
-          <p class="hero-lead">
-            Me gusta el diseño y aprender cosas nuevas.
-          </p>
-          <ul class="tech-badges" aria-label="Tecnologías core">
-            <li class="tech-badge">HTML5</li>
-            <li class="tech-badge">CSS3</li>
-            <li class="tech-badge">JavaScript</li>
-            <li class="tech-badge">Node.js</li>
-            <li class="tech-badge">Git</li>
-            <li class="tech-badge">REST APIs</li>
-          </ul>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#projects">Ver proyectos</a>
-            <a class="btn btn-ghost" href="blog.html">Leer el blog</a>
-          </div>
-        </div>
-
-        <aside class="contact-banner" aria-label="Contacto">
-          <span class="status-badge">
-            <span class="status-dot" aria-hidden="true"></span>
-            Disponible para nuevos proyectos
-          </span>
-
-          <h2 class="banner-title">¿Trabajamos juntos?</h2>
-          <p class="banner-text">
-            Escríbeme o conecta por redes. Siempre respondo.
-          </p>
-
-          <button
-            id="copy-email-btn"
-            class="copy-btn"
-            type="button"
-            data-email="zandy7805@gmail.com"
-            aria-label="Copiar correo zandy7805@gmail.com"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            <span class="copy-label">zandy7805@gmail.com</span>
-          </button>
-
-          <div class="social-links">
-            <a class="social-link" href="https://github.com/253464-Daniela" rel="noopener noreferrer" target="_blank">GitHub</a>
-            <a class="social-link" href="https://www.linkedin.com/in/daniela-michell-zúñiga-monterrosa-186a79348/" rel="noopener noreferrer" target="_blank">LinkedIn</a>
-            <a class="social-link" href="mailto:zandy7805@gmail.com">Email</a>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <section id="about" class="section container">
-      <div class="section-header">
-        <p class="eyebrow">01 · sobre mí</p>
-        <h2 class="section-title">Quién soy y qué hago</h2>
-      </div>
-
-     <div class="about-grid">
-      <div class="about-text" style="text-align: justify;">
-  <h3 class="about-heading" style="text-align: left;">Mi enfoque técnico</h3>
-  <p>
-    Creo que antes de elegir una paleta de colores o trazar el primer componente, lo más importante 
-    es entender para quién estamos diseñando. Mi proceso siempre comienza escuchando y analizando las 
-    necesidades del usuario, porque un buen producto nace de la empatía antes que de lo visual.
-  </p>
-  <p>
-    Priorizo crear interfaces que se sientan naturales. Busco ese equilibrio perfecto donde la navegación 
-    es tan intuitiva y fácil de usar que fluye por sí sola, pero acompañada de un diseño estético que 
-    respira la verdadera esencia del proyecto. Para mí, la funcionalidad y la belleza siempre deben ir 
-    de la mano.
-  </p>
-  <p>
-    Cuido cada pequeño detalle para que la experiencia final se sienta suave, cálida y muy creativa. 
-    Ya sea estructurando una idea o dándole vida en el código, mi objetivo es entregar plataformas 
-    que no solo resuelvan un problema, sino que conecten con las personas de una manera genuina.
-  </p>
-</div>
-
-      <figure class="about-figure">
-        <img src="assets/dani.jpeg" alt="Fotografía de Mich" />
-      </figure>
+      <!-- Contenedor dinámico de cada vista -->
+      <section id="app-viewport" class="frame-viewport" aria-live="polite"></section>
     </div>
 
-      <div class="skills-grid">
-        <article class="skill-card">
-          <p class="skill-card-code">&gt;_ 01</p>
-          <h3 class="skill-card-title">Frontend</h3>
-          <ul class="skill-tags">
-            <li class="tech-badge">HTML5</li>
-            <li class="tech-badge">CSS3</li>
-            <li class="tech-badge">JavaScript</li>
-            <li class="tech-badge">Accesibilidad</li>
-            <li class="tech-badge">Rendimiento</li>
-          </ul>
-        </article>
-
-        <article class="skill-card">
-          <p class="skill-card-code">&gt;_ 02</p>
-          <h3 class="skill-card-title">Backend</h3>
-          <ul class="skill-tags">
-            <li class="tech-badge">Node.js</li>
-            <li class="tech-badge">REST APIs</li>
-            <li class="tech-badge">Bases de datos</li>
-            <li class="tech-badge">Auth</li>
-          </ul>
-        </article>
-
-        <article class="skill-card">
-          <p class="skill-card-code">&gt;_ 03</p>
-          <h3 class="skill-card-title">DevOps / Automatización</h3>
-          <ul class="skill-tags">
-            <li class="tech-badge">Git</li>
-            <li class="tech-badge">CI/CD</li>
-            <li class="tech-badge">Testing</li>
-            <li class="tech-badge">Deploy</li>
-          </ul>
-        </article>
-
-        <article class="skill-card">
-          <p class="skill-card-code">&gt;_ 04</p>
-          <h3 class="skill-card-title">Herramientas</h3>
-          <ul class="skill-tags">
-            <li class="tech-badge">VS Code</li>
-            <li class="tech-badge">Terminal</li>
-            <li class="tech-badge">npm</li>
-            <li class="tech-badge">Figma</li>
-          </ul>
-        </article>
-      </div>
-    </section>
-
-    <section id="projects" class="section container">
-      <div class="section-header">
-        <p class="eyebrow">02 · proyectos</p>
-        <h2 class="section-title">Cosas que he construido</h2>
-        <p class="section-lead">
-          Selección de proyectos donde aplico arquitectura limpia, buenas
-          prácticas y lo que he ido aprendiendo.
-        </p>
-      </div>
-      <div id="projects-grid"></div>
-    </section>
-
-    <section id="latest-posts" class="section container">
-      <div class="section-header">
-        <p class="eyebrow">03 · desde el blog</p>
-        <h2 class="section-title">Últimos artículos</h2>
-        <p class="section-lead">
-          Los dos posts más recientes. Todo el contenido en el blog.
-        </p>
-      </div>
-      <div id="latest-posts-list"></div>
-      <a class="btn btn-ghost" href="blog.html">Ver todos los artículos</a>
-    </section>
+    <p class="site-footer-note" id="footer-note">♡ bienvenido al blog personal de mich · '26 ♡</p>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <p>© <span id="year">2026</span> Michell Monterrosa </p>
-      <ul class="footer-links">
-        <li><a href="https://github.com/253464-Daniela" rel="noopener noreferrer" target="_blank">GitHub</a></li>
-        <li><a href="https://www.linkedin.com/in/daniela-michell-zúñiga-monterrosa-186a79348" rel="noopener noreferrer" target="_blank">LinkedIn</a></li>
-        <li><a href="blog.html">Blog</a></li>
-      </ul>
+  <!-- Lightbox para ver fotos en grande al desbloquear my camera -->
+  <div id="pic-lightbox" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Vista previa de foto">
+    <div class="lightbox-card">
+      <div id="lightbox-img-wrap" class="lightbox-img-wrap"></div>
+      <div class="lightbox-foot">
+        <div>
+          <div id="lightbox-caption" class="polaroid-caption"></div>
+          <div id="lightbox-date" class="polaroid-date"></div>
+        </div>
+        <button id="lightbox-close" class="password-go-btn" type="button">cerrar</button>
+      </div>
     </div>
-  </footer>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/avatar-home.js"></script>
+  <script src="js/avatar-portrait.js"></script>
+  <script src="js/avatar-minibar.js"></script>
+  <script src="js/avatar-camera.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
