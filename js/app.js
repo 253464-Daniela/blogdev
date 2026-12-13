@@ -78,14 +78,19 @@
     return "https://" + val;
   }
 
+  function getSupabaseHeaders(extra = {}) {
+    const headers = { apikey: cfg.supabase.anonKey, ...extra };
+    if (cfg.supabase.anonKey && !cfg.supabase.anonKey.startsWith("sb_publishable_")) {
+      headers.Authorization = `Bearer ${cfg.supabase.anonKey}`;
+    }
+    return headers;
+  }
+
   async function fetchGuestbookEntries() {
     if (!isSupabaseConfigured()) return getLocalGuestbookEntries();
     const base = cfg.supabase.url.replace(/\/+$/, "");
     const res = await fetch(`${base}/rest/v1/guestbook?select=id,name,nickname,website,message,created_at&order=created_at.desc&limit=100`, {
-      headers: {
-        apikey: cfg.supabase.anonKey,
-        Authorization: `Bearer ${cfg.supabase.anonKey}`
-      }
+      headers: getSupabaseHeaders()
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const rows = await res.json();
@@ -111,12 +116,10 @@
     const base = cfg.supabase.url.replace(/\/+$/, "");
     const res = await fetch(`${base}/rest/v1/guestbook`, {
       method: "POST",
-      headers: {
+      headers: getSupabaseHeaders({
         "Content-Type": "application/json",
-        apikey: cfg.supabase.anonKey,
-        Authorization: `Bearer ${cfg.supabase.anonKey}`,
         Prefer: "return=minimal"
-      },
+      }),
       body: JSON.stringify({
         name: entry.name,
         nickname: entry.nickname || null,

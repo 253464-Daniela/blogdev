@@ -140,8 +140,8 @@ window.MICH_BLOG_CONFIG = {
   // 1. Crea un proyecto gratis en https://supabase.com
   // 2. En Project Settings -> API copia tu Project URL y tu anon/publishable key aquí:
   supabase: {
-    url: "",
-    anonKey: ""
+    url: "https://lgsstzopqscvxyrcupoj.supabase.co",
+    anonKey: "sb_publishable_bU2XabLIbSMJmq7eL4Bl0Q_lcDjm6X4"
   },
 
   // Mensajes iniciales del Guestbook
