@@ -50,7 +50,7 @@
     }
   }
 
-  function getGuestbookEntries() {
+  function getLocalGuestbookEntries() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.guestbook) || "null");
       if (Array.isArray(saved) && saved.length) return saved;
@@ -58,6 +58,74 @@
       // Usa mensajes iniciales
     }
     return [...(cfg.starterGuestbook || [])];
+  }
+
+  function formatGuestbookDate(isoOrDate) {
+    const d = isoOrDate ? new Date(isoOrDate) : new Date();
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleDateString("es-MX") + " · " +
+      d.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" });
+  }
+
+  function isSupabaseConfigured() {
+    return Boolean(cfg.supabase && cfg.supabase.url && cfg.supabase.anonKey);
+  }
+
+  function sanitizeWebsiteUrl(raw) {
+    const val = (raw || "").trim();
+    if (!val || val === "http://" || val === "https://") return "";
+    if (/^https?:\/\//i.test(val)) return val;
+    return "https://" + val;
+  }
+
+  async function fetchGuestbookEntries() {
+    if (!isSupabaseConfigured()) return getLocalGuestbookEntries();
+    const base = cfg.supabase.url.replace(/\/+$/, "");
+    const res = await fetch(`${base}/rest/v1/guestbook?select=id,name,nickname,website,message,created_at&order=created_at.desc&limit=100`, {
+      headers: {
+        apikey: cfg.supabase.anonKey,
+        Authorization: `Bearer ${cfg.supabase.anonKey}`
+      }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rows = await res.json();
+    return rows.map(row => ({
+      id: String(row.id),
+      name: row.name || "",
+      nickname: row.nickname || "",
+      website: row.website || "",
+      date: formatGuestbookDate(row.created_at),
+      message: row.message || ""
+    }));
+  }
+
+  async function postGuestbookEntry(entry) {
+    if (!isSupabaseConfigured()) {
+      const updated = [
+        { id: "gb-" + Date.now(), ...entry, date: formatGuestbookDate(new Date()) },
+        ...getLocalGuestbookEntries()
+      ];
+      localStorage.setItem(STORAGE_KEYS.guestbook, JSON.stringify(updated));
+      return updated;
+    }
+    const base = cfg.supabase.url.replace(/\/+$/, "");
+    const res = await fetch(`${base}/rest/v1/guestbook`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: cfg.supabase.anonKey,
+        Authorization: `Bearer ${cfg.supabase.anonKey}`,
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify({
+        name: entry.name,
+        nickname: entry.nickname || null,
+        website: entry.website || null,
+        message: entry.message
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return fetchGuestbookEntries();
   }
 
   function bumpVisitCounter() {
@@ -565,18 +633,16 @@
   // =========================================================
   function renderGuestbook() {
     footerNote.textContent = "♡ gracias por visitar mi blog · deja tu firma en el guestbook ♡";
-    const entries = getGuestbookEntries();
     const visits = bumpVisitCounter();
-    const lastDate = entries[0] ? entries[0].date : "";
+    const useRemote = isSupabaseConfigured();
 
     viewport.innerHTML = `
       <div class="subpage-stripes">
         <div class="mauve-panel">
           <div class="top-blush-banner">hii! déjame un mensajito si quieres :P</div>
-          <div class="gb-counter">
+          <div id="gb-counter" class="gb-counter">
             <strong>Ver mensajes · Deja tu firma</strong><br />
-            Total ${visits} visitas y ${entries.length} mensajes en este guestbook.<br />
-            ${lastDate ? `Último mensaje publicado el ${escapeHtml(lastDate)}.` : "Aún no hay mensajes, ¡sé la primera persona en firmar!"}
+            ${useRemote ? "Cargando mensajes..." : `Total ${visits} visitas en este guestbook.`}
           </div>
 
           <form id="gb-form" class="gb-form-card">
@@ -584,42 +650,28 @@
             <div class="gb-grid-2">
               <div class="gb-field">
                 <label for="gb-name">Nombre</label>
-                <input id="gb-name" type="text" required placeholder="tu nombre..." />
+                <input id="gb-name" type="text" required maxlength="60" placeholder="tu nombre..." />
               </div>
               <div class="gb-field">
                 <label for="gb-nick">Nickname (opcional)</label>
-                <input id="gb-nick" type="text" placeholder="tu apodo o @usuario..." />
+                <input id="gb-nick" type="text" maxlength="40" placeholder="tu apodo o @usuario..." />
               </div>
             </div>
             <div class="gb-field">
               <label for="gb-web">Sitio web (opcional)</label>
-              <input id="gb-web" type="text" value="http://" />
+              <input id="gb-web" type="text" maxlength="160" value="http://" />
             </div>
             <div class="gb-field">
               <label for="gb-msg">Mensaje</label>
-              <textarea id="gb-msg" required placeholder="escribe aquí tu saludito para mich..."></textarea>
+              <textarea id="gb-msg" required maxlength="600" placeholder="escribe aquí tu saludito para mich..."></textarea>
             </div>
-            <div class="gb-submit-row">
-              <button class="gb-submit-btn" type="submit">publicar mensaje ♡</button>
+            <div class="gb-submit-row" style="align-items:center;gap:10px;">
+              <span id="gb-status" class="pw-error-msg" aria-live="polite"></span>
+              <button id="gb-submit-btn" class="gb-submit-btn" type="submit">publicar mensaje ♡</button>
             </div>
           </form>
 
-          <div class="gb-entries-list" aria-label="Mensajes del guestbook">
-            ${entries.map(item => `
-              <article class="gb-entry">
-                <div class="gb-entry__top">
-                  <span class="gb-entry__author">
-                    ${escapeHtml(item.name)}${item.nickname ? ` <span style="font-weight:400;color:var(--text-muted);font-size:12px;">(${escapeHtml(item.nickname)})</span>` : ""}
-                    ${item.website && item.website !== "http://"
-                      ? ` · <a class="retro-link" style="font-size:11px;font-family:var(--font-mono);" href="${escapeHtml(item.website)}" target="_blank" rel="noopener">web ↗</a>`
-                      : ""}
-                  </span>
-                  <span class="gb-entry__date">${escapeHtml(item.date)}</span>
-                </div>
-                <p class="gb-entry__msg">${escapeHtml(item.message)}</p>
-              </article>
-            `).join("")}
-          </div>
+          <div id="gb-entries-list" class="gb-entries-list" aria-label="Mensajes del guestbook"></div>
 
           <div class="panel-bottom-bar panel-bottom-bar--end">
             <a class="back-home-btn" href="#home">✦ back to home ✦</a>
@@ -628,22 +680,73 @@
       </div>
     `;
 
-    document.getElementById("gb-form").addEventListener("submit", (e) => {
+    const counterEl = document.getElementById("gb-counter");
+    const listEl = document.getElementById("gb-entries-list");
+    const statusEl = document.getElementById("gb-status");
+    const submitBtn = document.getElementById("gb-submit-btn");
+
+    function paintEntries(entries) {
+      const lastDate = entries[0] ? entries[0].date : "";
+      counterEl.innerHTML = `
+        <strong>Ver mensajes · Deja tu firma</strong><br />
+        Total ${visits} visitas y ${entries.length} mensajes en este guestbook.<br />
+        ${lastDate ? `Último mensaje publicado el ${escapeHtml(lastDate)}.` : "Aún no hay mensajes, ¡sé la primera persona en firmar!"}
+      `;
+      listEl.innerHTML = entries.map(item => {
+        const safeWeb = sanitizeWebsiteUrl(item.website);
+        return `
+          <article class="gb-entry">
+            <div class="gb-entry__top">
+              <span class="gb-entry__author">
+                ${escapeHtml(item.name)}${item.nickname ? ` <span style="font-weight:400;color:var(--text-muted);font-size:12px;">(${escapeHtml(item.nickname)})</span>` : ""}
+                ${safeWeb
+                  ? ` · <a class="retro-link" style="font-size:11px;font-family:var(--font-mono);" href="${escapeHtml(safeWeb)}" target="_blank" rel="noopener">web ↗</a>`
+                  : ""}
+              </span>
+              <span class="gb-entry__date">${escapeHtml(item.date)}</span>
+            </div>
+            <p class="gb-entry__msg">${escapeHtml(item.message)}</p>
+          </article>
+        `;
+      }).join("");
+    }
+
+    fetchGuestbookEntries()
+      .then(paintEntries)
+      .catch(() => {
+        paintEntries(getLocalGuestbookEntries());
+        statusEl.textContent = "no se pudieron cargar los mensajes en línea";
+      });
+
+    document.getElementById("gb-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const name = document.getElementById("gb-name").value.trim();
-      const nick = document.getElementById("gb-nick").value.trim();
-      const web = document.getElementById("gb-web").value.trim();
-      const msg = document.getElementById("gb-msg").value.trim();
-      if (!name || !msg) return;
-      const now = new Date();
-      const dateStr = now.toLocaleDateString("es-MX") + " · " +
-        now.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" });
-      const updated = [
-        { id: "gb-" + Date.now(), name, nickname: nick, website: web, date: dateStr, message: msg },
-        ...getGuestbookEntries()
-      ];
-      localStorage.setItem(STORAGE_KEYS.guestbook, JSON.stringify(updated));
-      renderGuestbook();
+      const nameEl = document.getElementById("gb-name");
+      const nickEl = document.getElementById("gb-nick");
+      const webEl = document.getElementById("gb-web");
+      const msgEl = document.getElementById("gb-msg");
+
+      const name = nameEl.value.trim();
+      const nickname = nickEl.value.trim();
+      const website = sanitizeWebsiteUrl(webEl.value);
+      const message = msgEl.value.trim();
+      if (!name || !message) return;
+
+      statusEl.textContent = "";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "publicando...";
+      try {
+        const updated = await postGuestbookEntry({ name, nickname, website, message });
+        nameEl.value = "";
+        nickEl.value = "";
+        webEl.value = "http://";
+        msgEl.value = "";
+        paintEntries(updated);
+      } catch {
+        statusEl.textContent = "hubo un error al guardar tu mensaje, intenta de nuevo";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "publicar mensaje ♡";
+      }
     });
   }
 
