@@ -131,6 +131,87 @@
     return fetchGuestbookEntries();
   }
 
+  function formatPostDate(isoOrDate) {
+    const d = isoOrDate ? new Date(isoOrDate) : new Date();
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleDateString("es-MX");
+  }
+
+  function splitParagraphs(text) {
+    return String(text || "")
+      .split(/\n+/)
+      .map(s => s.trim())
+      .filter(Boolean);
+  }
+
+  async function fetchPosts() {
+    const staticPosts = Array.isArray(cfg.posts) ? cfg.posts : [];
+    if (!isSupabaseConfigured()) return staticPosts;
+    const base = cfg.supabase.url.replace(/\/+$/, "");
+    const res = await fetch(`${base}/rest/v1/posts?select=id,title,body,created_at&order=created_at.desc&limit=100`, {
+      headers: getSupabaseHeaders()
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rows = await res.json();
+    const remotePosts = rows.map(row => ({
+      id: String(row.id),
+      remote: true,
+      title: row.title || "sin título",
+      date: formatPostDate(row.created_at),
+      paragraphs: splitParagraphs(row.body)
+    }));
+    const remoteTitles = new Set(remotePosts.map(p => p.title.trim().toLowerCase()));
+    const remainingStatic = staticPosts.filter(p => !remoteTitles.has((p.title || "").trim().toLowerCase()));
+    return [...remotePosts, ...remainingStatic];
+  }
+
+  async function createRemotePost(adminKey, title, body) {
+    const base = cfg.supabase.url.replace(/\/+$/, "");
+    const res = await fetch(`${base}/rest/v1/rpc/create_post`, {
+      method: "POST",
+      headers: getSupabaseHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({
+        admin_key: adminKey,
+        p_title: title,
+        p_body: body
+      })
+    });
+    if (!res.ok) {
+      let msg = `HTTP ${res.status}`;
+      try {
+        const err = await res.json();
+        if (err && err.message) msg = err.message;
+      } catch {
+        // ignore
+      }
+      throw new Error(msg);
+    }
+    return true;
+  }
+
+  async function deleteRemotePost(adminKey, id) {
+    const base = cfg.supabase.url.replace(/\/+$/, "");
+    const res = await fetch(`${base}/rest/v1/rpc/delete_post`, {
+      method: "POST",
+      headers: getSupabaseHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({
+        admin_key: adminKey,
+        p_id: Number(id)
+      })
+    });
+    if (!res.ok) {
+      let msg = `HTTP ${res.status}`;
+      try {
+        const err = await res.json();
+        if (err && err.message) msg = err.message;
+      } catch {
+        // ignore
+      }
+      throw new Error(msg);
+    }
+    return true;
+  }
+
   function bumpVisitCounter() {
     let visits = Number(localStorage.getItem(STORAGE_KEYS.visits) || "0");
     if (!sessionStorage.getItem("mich_visited")) {
@@ -1156,43 +1237,191 @@
   // =========================================================
   function renderPosts() {
     footerNote.textContent = "";
-    const posts = Array.isArray(cfg.posts) ? cfg.posts : [];
 
     viewport.innerHTML = `
       <div class="subpage-stripes">
         <div class="mauve-panel">
           <div class="top-blush-banner">mis posts · día a día ✿</div>
 
-          <div class="posts-feed" aria-label="Entradas del blog">
-            ${posts.length ? posts.map(post => `
-              <article class="post-entry-card">
-                <header class="post-entry-card__head">
-                  <h2 class="post-entry-card__title">${escapeHtml(post.title || "sin título")}</h2>
-                  ${post.date ? `<span class="post-entry-card__date">${escapeHtml(post.date)}</span>` : ""}
-                </header>
-                <div class="post-entry-card__body">
-                  ${(post.paragraphs || []).map(p => `<p>${escapeHtml(p)}</p>`).join("")}
-                </div>
-              </article>
-            `).join("") : `
-              <div class="post-entry-card">
-                <p style="margin:0;text-align:center;color:var(--text-muted);font-family:var(--font-mono);font-size:12px;">aún no hay posts publicados ♡</p>
-              </div>
-            `}
+          <div id="posts-feed" class="posts-feed" aria-label="Entradas del blog">
+            <div class="post-entry-card">
+              <p style="margin:0;text-align:center;color:var(--text-muted);font-family:var(--font-mono);font-size:12px;">cargando posts...</p>
+            </div>
           </div>
 
-          <div class="panel-bottom-bar panel-bottom-bar--end">
+          <div class="panel-bottom-bar">
+            <a class="posts-admin-dot" href="#admin" title="Publicar nuevo post">✎ escribir</a>
             <a class="back-home-btn" href="#home">✦ back to home ✦</a>
           </div>
         </div>
       </div>
     `;
+
+    const feedEl = document.getElementById("posts-feed");
+    function paintPosts(posts) {
+      feedEl.innerHTML = posts.length ? posts.map(post => `
+        <article class="post-entry-card">
+          <header class="post-entry-card__head">
+            <h2 class="post-entry-card__title">${escapeHtml(post.title || "sin título")}</h2>
+            ${post.date ? `<span class="post-entry-card__date">${escapeHtml(post.date)}</span>` : ""}
+          </header>
+          <div class="post-entry-card__body">
+            ${(post.paragraphs || []).map(p => `<p>${escapeHtml(p)}</p>`).join("")}
+          </div>
+        </article>
+      `).join("") : `
+        <div class="post-entry-card">
+          <p style="margin:0;text-align:center;color:var(--text-muted);font-family:var(--font-mono);font-size:12px;">aún no hay posts publicados ♡</p>
+        </div>
+      `;
+    }
+
+    fetchPosts()
+      .then(paintPosts)
+      .catch(() => paintPosts(Array.isArray(cfg.posts) ? cfg.posts : []));
+  }
+
+  // =========================================================
+  // 02C · ADMIN POSTS (Panel privado de Mich para publicar)
+  // =========================================================
+  function renderAdminPosts() {
+    footerNote.textContent = "";
+    const savedKey = sessionStorage.getItem("mich_admin_post_key") || "";
+
+    viewport.innerHTML = `
+      <div class="subpage-stripes">
+        <div class="mauve-panel">
+          <div class="top-blush-banner">✎ publicar nuevo post · solo mich</div>
+
+          <div class="posts-feed">
+            <form id="admin-post-form" class="gb-form-card">
+              <h3>Nuevo post del día a día</h3>
+              <div class="gb-grid-2">
+                <div class="gb-field">
+                  <label for="post-admin-key">Clave secreta</label>
+                  <input id="post-admin-key" type="password" required placeholder="tu clave de admin..." value="${escapeHtml(savedKey)}" autocomplete="off" />
+                </div>
+                <div class="gb-field">
+                  <label for="post-title">Título del post</label>
+                  <input id="post-title" type="text" required maxlength="120" placeholder="ej. pensamientos de hoy ♡" />
+                </div>
+              </div>
+              <div class="gb-field">
+                <label for="post-body">Texto del post</label>
+                <textarea id="post-body" required rows="7" placeholder="escribe aquí tu texto... cada salto de línea será un párrafo nuevo"></textarea>
+              </div>
+              <div class="gb-submit-row" style="align-items:center;gap:10px;">
+                <span id="admin-post-status" class="pw-error-msg" aria-live="polite"></span>
+                <button id="admin-post-submit" class="gb-submit-btn" type="submit">publicar post ♡</button>
+              </div>
+            </form>
+
+            <div id="admin-posts-manage" class="admin-posts-manage"></div>
+          </div>
+
+          <div class="panel-bottom-bar">
+            <a class="retro-link" href="#posts" style="font-family:var(--font-mono);font-size:11.5px;">← ver mis posts</a>
+            <a class="back-home-btn" href="#home">✦ back to home ✦</a>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const statusEl = document.getElementById("admin-post-status");
+    const submitBtn = document.getElementById("admin-post-submit");
+    const manageEl = document.getElementById("admin-posts-manage");
+    const keyInput = document.getElementById("post-admin-key");
+
+    async function refreshManageList() {
+      try {
+        const all = await fetchPosts();
+        const remote = all.filter(p => p.remote);
+        if (!remote.length) {
+          manageEl.innerHTML = "";
+          return;
+        }
+        manageEl.innerHTML = `
+          <div class="admin-manage-title">posts publicados en línea (${remote.length})</div>
+          ${remote.map(p => `
+            <div class="admin-post-row">
+              <span class="admin-post-row__info">
+                <strong>${escapeHtml(p.title)}</strong>
+                <span>${escapeHtml(p.date)}</span>
+              </span>
+              <button class="admin-delete-btn" type="button" data-del-id="${escapeHtml(p.id)}">eliminar</button>
+            </div>
+          `).join("")}
+        `;
+        manageEl.querySelectorAll("[data-del-id]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const adminKey = keyInput.value.trim();
+            if (!adminKey) {
+              statusEl.textContent = "escribe tu clave secreta arriba para eliminar";
+              keyInput.focus();
+              return;
+            }
+            if (!confirm("¿Seguro que quieres eliminar este post?")) return;
+            statusEl.textContent = "";
+            btn.disabled = true;
+            try {
+              await deleteRemotePost(adminKey, btn.getAttribute("data-del-id"));
+              sessionStorage.setItem("mich_admin_post_key", adminKey);
+              statusEl.style.color = "#4b7a58";
+              statusEl.textContent = "post eliminado ✓";
+              refreshManageList();
+            } catch (err) {
+              statusEl.style.color = "#a82848";
+              statusEl.textContent = err.message.includes("invalid_key")
+                ? "clave secreta incorrecta"
+                : "no se pudo eliminar el post";
+              btn.disabled = false;
+            }
+          });
+        });
+      } catch {
+        manageEl.innerHTML = "";
+      }
+    }
+
+    refreshManageList();
+
+    document.getElementById("admin-post-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const adminKey = keyInput.value.trim();
+      const titleEl = document.getElementById("post-title");
+      const bodyEl = document.getElementById("post-body");
+      const title = titleEl.value.trim();
+      const body = bodyEl.value.trim();
+      if (!adminKey || !title || !body) return;
+
+      statusEl.textContent = "";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "publicando...";
+      try {
+        await createRemotePost(adminKey, title, body);
+        sessionStorage.setItem("mich_admin_post_key", adminKey);
+        titleEl.value = "";
+        bodyEl.value = "";
+        statusEl.style.color = "#4b7a58";
+        statusEl.textContent = "¡post publicado! ya está visible en #posts ♡";
+        refreshManageList();
+      } catch (err) {
+        statusEl.style.color = "#a82848";
+        statusEl.textContent = err.message.includes("invalid_key")
+          ? "clave secreta incorrecta"
+          : "error al publicar (revisa que la tabla posts exista en Supabase)";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "publicar post ♡";
+      }
+    });
   }
 
   function renderCurrentRoute() {
     const route = getRoute();
     if (route === "about") return renderAbout();
     if (route === "posts") return renderPosts();
+    if (route === "admin" || route === "nuevo-post") return renderAdminPosts();
     if (route === "mycamera" || route === "pics") return renderMyCamera();
     if (route === "quiz") return renderQuiz();
     if (route === "guestbook") return renderGuestbook();
