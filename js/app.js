@@ -212,6 +212,116 @@
     return true;
   }
 
+  function formatPicShortDate(isoOrDate) {
+    const d = isoOrDate ? new Date(isoOrDate) : new Date();
+    if (Number.isNaN(d.getTime())) return "";
+    const dd = String(d.getDate()).padStart(2, "0");
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const yy = String(d.getFullYear()).slice(-2);
+    return `${dd}.${mm}.${yy}`;
+  }
+
+  async function fetchPics() {
+    const staticPics = Array.isArray(cfg.starterPics) ? cfg.starterPics : [];
+    if (!isSupabaseConfigured()) return staticPics;
+    const base = cfg.supabase.url.replace(/\/+$/, "");
+    const res = await fetch(`${base}/rest/v1/pics?select=id,caption,category,image_data,created_at&order=created_at.desc&limit=100`, {
+      headers: getSupabaseHeaders()
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rows = await res.json();
+    const remotePics = rows.map(row => ({
+      id: "rpic-" + row.id,
+      remoteId: row.id,
+      remote: true,
+      caption: row.caption || "mi foto ♡",
+      category: row.category || "yo",
+      date: formatPicShortDate(row.created_at),
+      dataUrl: row.image_data || ""
+    }));
+    return [...remotePics, ...staticPics];
+  }
+
+  function compressImageFile(file, maxSide = 1000, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("read_error"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("img_error"));
+        img.onload = () => {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function createRemotePic(adminKey, caption, category, imageData) {
+    const base = cfg.supabase.url.replace(/\/+$/, "");
+    const res = await fetch(`${base}/rest/v1/rpc/create_pic`, {
+      method: "POST",
+      headers: getSupabaseHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({
+        admin_key: adminKey,
+        p_caption: caption,
+        p_category: category,
+        p_image_data: imageData
+      })
+    });
+    if (!res.ok) {
+      let msg = `HTTP ${res.status}`;
+      try {
+        const err = await res.json();
+        if (err && err.message) msg = err.message;
+      } catch {
+        // ignore
+      }
+      throw new Error(msg);
+    }
+    return true;
+  }
+
+  async function deleteRemotePic(adminKey, id) {
+    const base = cfg.supabase.url.replace(/\/+$/, "");
+    const res = await fetch(`${base}/rest/v1/rpc/delete_pic`, {
+      method: "POST",
+      headers: getSupabaseHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({
+        admin_key: adminKey,
+        p_id: Number(id)
+      })
+    });
+    if (!res.ok) {
+      let msg = `HTTP ${res.status}`;
+      try {
+        const err = await res.json();
+        if (err && err.message) msg = err.message;
+      } catch {
+        // ignore
+      }
+      throw new Error(msg);
+    }
+    return true;
+  }
+
   function bumpVisitCounter() {
     let visits = Number(localStorage.getItem(STORAGE_KEYS.visits) || "0");
     if (!sessionStorage.getItem("mich_visited")) {
@@ -503,10 +613,6 @@
 
     // Unlocked Pics Gallery!
     footerNote.textContent = "♡ my camera desbloqueada · haz clic en una foto para verla en grande ♡";
-    const allPics = getStoredPics();
-    const filtered = state.picFilter === "todas"
-      ? allPics
-      : allPics.filter(p => p.category === state.picFilter);
 
     viewport.innerHTML = `
       <div class="subpage-stripes">
@@ -515,31 +621,16 @@
           <div class="unlocked-gallery-wrap">
             <div class="gallery-toolbar">
               <div class="filter-chips">
-                <button class="chip-btn ${state.picFilter === "todas" ? "is-active" : ""}" data-filter="todas">todas (${allPics.length})</button>
+                <button id="chip-todas" class="chip-btn ${state.picFilter === "todas" ? "is-active" : ""}" data-filter="todas">todas</button>
                 <button class="chip-btn ${state.picFilter === "yo" ? "is-active" : ""}" data-filter="yo">yo</button>
                 <button class="chip-btn ${state.picFilter === "camara" ? "is-active" : ""}" data-filter="camara">mi cámara</button>
                 <button class="chip-btn ${state.picFilter === "cielo" ? "is-active" : ""}" data-filter="cielo">cielo</button>
               </div>
-              <label class="upload-photo-btn">
-                + subir foto
-                <input id="upload-pic-input" type="file" accept="image/*" hidden />
-              </label>
+              <a class="upload-photo-btn" href="#admin-pics" style="text-decoration:none;">+ subir foto</a>
             </div>
 
-            <div class="polaroid-grid">
-              ${filtered.map(p => `
-                <article class="polaroid-card" data-pic-id="${escapeHtml(p.id)}">
-                  <div class="polaroid-slot">
-                    ${p.dataUrl
-                      ? `<img src="${p.dataUrl}" alt="${escapeHtml(p.caption)}" />`
-                      : renderSampleSceneSvg(p.scene, p.palette)}
-                  </div>
-                  <div class="polaroid-meta">
-                    <span class="polaroid-caption">${escapeHtml(p.caption)}</span>
-                    <span class="polaroid-date">${escapeHtml(p.date)}</span>
-                  </div>
-                </article>
-              `).join("")}
+            <div id="polaroid-grid" class="polaroid-grid">
+              <p style="grid-column:1/-1;text-align:center;font-family:var(--font-mono);font-size:12px;color:var(--text-primary);margin:18px 0;">cargando fotos...</p>
             </div>
           </div>
 
@@ -551,10 +642,66 @@
       </div>
     `;
 
+    let loadedPics = [];
+    const gridEl = document.getElementById("polaroid-grid");
+    const chipTodas = document.getElementById("chip-todas");
+
+    function paintGallery() {
+      chipTodas.textContent = `todas (${loadedPics.length})`;
+      const filtered = state.picFilter === "todas"
+        ? loadedPics
+        : loadedPics.filter(p => p.category === state.picFilter);
+
+      if (!filtered.length) {
+        gridEl.innerHTML = `<p style="grid-column:1/-1;text-align:center;font-family:var(--font-mono);font-size:12px;color:var(--text-primary);margin:18px 0;">aún no hay fotos en esta categoría ♡</p>`;
+        return;
+      }
+
+      gridEl.innerHTML = filtered.map(p => `
+        <article class="polaroid-card" data-pic-id="${escapeHtml(p.id)}">
+          <div class="polaroid-slot">
+            ${p.dataUrl
+              ? `<img src="${p.dataUrl}" alt="${escapeHtml(p.caption)}" />`
+              : renderSampleSceneSvg(p.scene, p.palette)}
+          </div>
+          <div class="polaroid-meta">
+            <span class="polaroid-caption">${escapeHtml(p.caption)}</span>
+            <span class="polaroid-date">${escapeHtml(p.date)}</span>
+          </div>
+        </article>
+      `).join("");
+
+      gridEl.querySelectorAll("[data-pic-id]").forEach(card => {
+        card.addEventListener("click", () => {
+          const pic = loadedPics.find(x => x.id === card.getAttribute("data-pic-id"));
+          if (!pic) return;
+          const lb = document.getElementById("pic-lightbox");
+          const wrap = document.getElementById("lightbox-img-wrap");
+          wrap.innerHTML = pic.dataUrl
+            ? `<img src="${pic.dataUrl}" alt="${escapeHtml(pic.caption)}" />`
+            : renderSampleSceneSvg(pic.scene, pic.palette);
+          document.getElementById("lightbox-caption").textContent = pic.caption;
+          document.getElementById("lightbox-date").textContent = pic.date;
+          lb.classList.add("is-open");
+        });
+      });
+    }
+
+    fetchPics()
+      .then(pics => {
+        loadedPics = pics;
+        paintGallery();
+      })
+      .catch(() => {
+        loadedPics = getStoredPics();
+        paintGallery();
+      });
+
     viewport.querySelectorAll("[data-filter]").forEach(btn => {
       btn.addEventListener("click", () => {
         state.picFilter = btn.getAttribute("data-filter");
-        renderMyCamera();
+        viewport.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("is-active", b === btn));
+        paintGallery();
       });
     });
 
@@ -562,44 +709,6 @@
       state.cameraUnlocked = false;
       sessionStorage.removeItem(STORAGE_KEYS.unlocked);
       renderMyCamera();
-    });
-
-    document.getElementById("upload-pic-input").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const caption = prompt("Escribe un título cortito para tu foto:", file.name.replace(/\.[^.]+$/, "")) || "mi foto ♡";
-        const now = new Date();
-        const dd = String(now.getDate()).padStart(2, "0");
-        const mm = String(now.getMonth() + 1).padStart(2, "0");
-        const yy = String(now.getFullYear()).slice(-2);
-        saveUploadedPic({
-          id: "pic-" + Date.now(),
-          caption,
-          date: `${dd}.${mm}.${yy}`,
-          category: "yo",
-          dataUrl: reader.result
-        });
-        state.picFilter = "todas";
-        renderMyCamera();
-      };
-      reader.readAsDataURL(file);
-    });
-
-    viewport.querySelectorAll("[data-pic-id]").forEach(card => {
-      card.addEventListener("click", () => {
-        const pic = allPics.find(x => x.id === card.getAttribute("data-pic-id"));
-        if (!pic) return;
-        const lb = document.getElementById("pic-lightbox");
-        const wrap = document.getElementById("lightbox-img-wrap");
-        wrap.innerHTML = pic.dataUrl
-          ? `<img src="${pic.dataUrl}" alt="${escapeHtml(pic.caption)}" />`
-          : renderSampleSceneSvg(pic.scene, pic.palette);
-        document.getElementById("lightbox-caption").textContent = pic.caption;
-        document.getElementById("lightbox-date").textContent = pic.date;
-        lb.classList.add("is-open");
-      });
     });
   }
 
@@ -1291,7 +1400,12 @@
     viewport.innerHTML = `
       <div class="subpage-stripes">
         <div class="mauve-panel">
-          <div class="top-blush-banner">✎ publicar nuevo post · solo mich</div>
+          <div class="top-blush-banner">✎ panel de mich · publicar</div>
+
+          <div class="admin-tabs">
+            <a class="chip-btn is-active" href="#admin" style="text-decoration:none;">✎ nuevo post</a>
+            <a class="chip-btn" href="#admin-pics" style="text-decoration:none;">📷 subir foto</a>
+          </div>
 
           <div class="posts-feed">
             <form id="admin-post-form" class="gb-form-card">
@@ -1417,11 +1531,200 @@
     });
   }
 
+  // =========================================================
+  // 02D · ADMIN PICS (Panel privado de Mich para subir fotos)
+  // =========================================================
+  function renderAdminPics() {
+    footerNote.textContent = "";
+    const savedKey = sessionStorage.getItem("mich_admin_post_key") || "";
+
+    viewport.innerHTML = `
+      <div class="subpage-stripes">
+        <div class="mauve-panel">
+          <div class="top-blush-banner">📷 panel de mich · subir foto</div>
+
+          <div class="admin-tabs">
+            <a class="chip-btn" href="#admin" style="text-decoration:none;">✎ nuevo post</a>
+            <a class="chip-btn is-active" href="#admin-pics" style="text-decoration:none;">📷 subir foto</a>
+          </div>
+
+          <div class="posts-feed">
+            <form id="admin-pic-form" class="gb-form-card">
+              <h3>Nueva foto para my camera</h3>
+              <div class="gb-grid-2">
+                <div class="gb-field">
+                  <label for="pic-admin-key">Clave secreta</label>
+                  <input id="pic-admin-key" type="password" required placeholder="tu clave de admin..." value="${escapeHtml(savedKey)}" autocomplete="off" />
+                </div>
+                <div class="gb-field">
+                  <label for="pic-category">Categoría</label>
+                  <select id="pic-category" class="admin-select">
+                    <option value="yo">yo</option>
+                    <option value="camara">mi cámara</option>
+                    <option value="cielo">cielo</option>
+                  </select>
+                </div>
+              </div>
+              <div class="gb-field">
+                <label for="pic-caption">Subtítulo de la foto</label>
+                <input id="pic-caption" type="text" required maxlength="120" placeholder="ej. tarde bonita con mis amigos ♡" />
+              </div>
+              <div class="gb-field">
+                <label for="pic-file">Seleccionar foto</label>
+                <input id="pic-file" type="file" accept="image/*" required class="admin-file-input" />
+              </div>
+              <div id="pic-preview-box" class="admin-pic-preview" style="display:none;">
+                <img id="pic-preview-img" src="" alt="Vista previa" />
+              </div>
+              <div class="gb-submit-row" style="align-items:center;gap:10px;">
+                <span id="admin-pic-status" class="pw-error-msg" aria-live="polite"></span>
+                <button id="admin-pic-submit" class="gb-submit-btn" type="submit">subir foto ♡</button>
+              </div>
+            </form>
+
+            <div id="admin-pics-manage" class="admin-posts-manage"></div>
+          </div>
+
+          <div class="panel-bottom-bar">
+            <a class="retro-link" href="#mycamera" style="font-family:var(--font-mono);font-size:11.5px;">← ver my camera</a>
+            <a class="back-home-btn" href="#home">✦ back to home ✦</a>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const keyInput = document.getElementById("pic-admin-key");
+    const fileInput = document.getElementById("pic-file");
+    const previewBox = document.getElementById("pic-preview-box");
+    const previewImg = document.getElementById("pic-preview-img");
+    const statusEl = document.getElementById("admin-pic-status");
+    const submitBtn = document.getElementById("admin-pic-submit");
+    const manageEl = document.getElementById("admin-pics-manage");
+    let compressedDataUrl = "";
+
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        compressedDataUrl = "";
+        previewBox.style.display = "none";
+        return;
+      }
+      statusEl.style.color = "var(--text-muted)";
+      statusEl.textContent = "preparando foto...";
+      try {
+        compressedDataUrl = await compressImageFile(file);
+        previewImg.src = compressedDataUrl;
+        previewBox.style.display = "flex";
+        statusEl.textContent = "";
+      } catch {
+        compressedDataUrl = "";
+        previewBox.style.display = "none";
+        statusEl.style.color = "#a82848";
+        statusEl.textContent = "no se pudo leer esa imagen, prueba con JPG o PNG";
+      }
+    });
+
+    async function refreshPicsList() {
+      try {
+        const all = await fetchPics();
+        const remote = all.filter(p => p.remote);
+        if (!remote.length) {
+          manageEl.innerHTML = "";
+          return;
+        }
+        manageEl.innerHTML = `
+          <div class="admin-manage-title">fotos subidas en línea (${remote.length})</div>
+          ${remote.map(p => `
+            <div class="admin-post-row">
+              <span class="admin-pic-row__left">
+                <img class="admin-pic-thumb" src="${p.dataUrl}" alt="" />
+                <span class="admin-post-row__info">
+                  <strong>${escapeHtml(p.caption)}</strong>
+                  <span>${escapeHtml(p.category)} · ${escapeHtml(p.date)}</span>
+                </span>
+              </span>
+              <button class="admin-delete-btn" type="button" data-del-pic-id="${escapeHtml(String(p.remoteId))}">eliminar</button>
+            </div>
+          `).join("")}
+        `;
+        manageEl.querySelectorAll("[data-del-pic-id]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const adminKey = keyInput.value.trim();
+            if (!adminKey) {
+              statusEl.style.color = "#a82848";
+              statusEl.textContent = "escribe tu clave secreta arriba para eliminar";
+              keyInput.focus();
+              return;
+            }
+            if (!confirm("¿Seguro que quieres eliminar esta foto?")) return;
+            statusEl.textContent = "";
+            btn.disabled = true;
+            try {
+              await deleteRemotePic(adminKey, btn.getAttribute("data-del-pic-id"));
+              sessionStorage.setItem("mich_admin_post_key", adminKey);
+              statusEl.style.color = "#4b7a58";
+              statusEl.textContent = "foto eliminada ✓";
+              refreshPicsList();
+            } catch (err) {
+              statusEl.style.color = "#a82848";
+              statusEl.textContent = err.message.includes("invalid_key")
+                ? "clave secreta incorrecta"
+                : "no se pudo eliminar la foto";
+              btn.disabled = false;
+            }
+          });
+        });
+      } catch {
+        manageEl.innerHTML = "";
+      }
+    }
+
+    refreshPicsList();
+
+    document.getElementById("admin-pic-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const adminKey = keyInput.value.trim();
+      const captionEl = document.getElementById("pic-caption");
+      const categoryEl = document.getElementById("pic-category");
+      const caption = captionEl.value.trim();
+      const category = categoryEl.value;
+      if (!adminKey || !caption || !compressedDataUrl) {
+        statusEl.style.color = "#a82848";
+        statusEl.textContent = "elige una foto y escribe su subtítulo";
+        return;
+      }
+
+      statusEl.textContent = "";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "subiendo...";
+      try {
+        await createRemotePic(adminKey, caption, category, compressedDataUrl);
+        sessionStorage.setItem("mich_admin_post_key", adminKey);
+        captionEl.value = "";
+        fileInput.value = "";
+        compressedDataUrl = "";
+        previewBox.style.display = "none";
+        statusEl.style.color = "#4b7a58";
+        statusEl.textContent = "¡foto subida! ya aparece en my camera ♡";
+        refreshPicsList();
+      } catch (err) {
+        statusEl.style.color = "#a82848";
+        statusEl.textContent = err.message.includes("invalid_key")
+          ? "clave secreta incorrecta"
+          : "error al subir (revisa que la tabla pics exista en Supabase)";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "subir foto ♡";
+      }
+    });
+  }
+
   function renderCurrentRoute() {
     const route = getRoute();
     if (route === "about") return renderAbout();
     if (route === "posts") return renderPosts();
     if (route === "admin" || route === "nuevo-post") return renderAdminPosts();
+    if (route === "admin-pics" || route === "subir-foto") return renderAdminPics();
     if (route === "mycamera" || route === "pics") return renderMyCamera();
     if (route === "quiz") return renderQuiz();
     if (route === "guestbook") return renderGuestbook();

@@ -1888,6 +1888,55 @@ body {
   background: #f4bed3;
 }
 
+.admin-tabs {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.admin-select,
+.admin-file-input {
+  width: 100%;
+  background: var(--input-plum);
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  padding: 5px 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #ffffff;
+}
+
+.admin-pic-preview {
+  display: flex;
+  justify-content: center;
+  padding: 8px;
+  background: var(--card-ivory);
+  border: 1px dashed var(--stroke-soft);
+  border-radius: 5px;
+}
+
+.admin-pic-preview img {
+  max-height: 150px;
+  max-width: 100%;
+  border-radius: 4px;
+  object-fit: contain;
+}
+
+.admin-pic-row__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-pic-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid var(--ink);
+  flex-shrink: 0;
+}
+
 /* =========================================================
    HOME PIXEL PET (Dálmata animado)
    ========================================================= */
